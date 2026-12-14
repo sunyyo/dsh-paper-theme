@@ -2,11 +2,11 @@
 
 把 DSH Web 界面换成**纸色主题**的客户端插件。浅色是 Flexoki 纸白（R10 起；R1–R9 是霜黄纸），暗色是「纸灯」暖黑（R9 起）—— 两种模式都是纸，但暗色不是浅色的反相。
 
-当前版本 **0.4.0**（45 项 token 覆盖，配色修订 **R7 = 色度分层 + 补徽标文字色**、**R8 = 补齐 0.2.2 新 UI 的两处冷色**、**R9 = 暗色「纸灯」**、**R9.1 = 暗色文字压暗**、**R10 = 浅色整表换成 Flexoki 纸白阶 + 补文字四支**；**2026-11-20 按 dsh 0.2.2-rc.5 复核：宿主主题包与 rc.2 逐字节相同 —— `design-platform.css` 仍是 237 项、0 删除、0 新增、零默认值漂移**），校对基准 **dsh 0.2.2-rc.5**。
+当前版本 **0.5.0**（46 项 token 覆盖，配色修订 **R7 = 色度分层 + 补徽标文字色**、**R8 = 补齐 0.2.2 新 UI 的两处冷色**、**R9 = 暗色「纸灯」**、**R9.1 = 暗色文字压暗**、**R10 = 浅色整表换成 Flexoki 纸白阶 + 补文字四支**、**R11 = 适配 dsh 0.3.0-rc.2：补外观选择器选中描边 + 自检改为等宿主样式挂载后再核对**），校对基准 **dsh 0.3.0-rc.2**。
 
 ## 它做什么
 
-通过 `ctx.theme.overrideTokens()` 注册一层 45 项 token 覆盖：
+通过 `ctx.theme.overrideTokens()` 注册一层 46 项 token 覆盖：
 
 - `light` = Flexoki 纸白阶（R10 起；R1–R9 是霜黄纸 `rgb(250,246,227)`，见「配色修订」）；
 - `dark` = 暗色「纸灯」的暖黑值，写死字面量。宿主没有暖色 static ramp 可引用，所以这一列
@@ -25,8 +25,14 @@
 | 文字四支（R9 暗色 / R10 浅色） | 4 | `alias-label-primary`、`-secondary`、`-tertiary`、`-caption` |
 | Schedule 插画（R8） | 4 | `illustration-background`、`-backing`、`-detail`、`-surface` |
 | 选择器描边（R8） | 1 | `button-ghost-active-border` |
+| 外观选择器描边（R11） | 1 | `alias-appearance-selected-border` |
 
 （表内省略公共前缀 `--dsw-alias-` / `--dsw-specific-`。）
+
+> 0.3.0-rc.2 复核：`bg-overlay` 在宿主内置组件里已无 `var()` 消费方，但 profile 里的
+> dsh-a2ui / dsh-vault-kb / dshmarket 仍引用它（弹窗/菜单底），故保留覆盖。
+> `appearance-selected-fill` 引用 `button-ghost-active-fill`，自动跟随；
+> `bg-presentation-stage` 是演示舞台纯黑，刻意不覆盖。
 
 **浅色 Flexoki 纸白阶（R10）**：纸面 `#fffcf0`（= 参考图画布，占其 71% 像素）→ 浅洗 `#f9f6eb` →
 侧栏/模块 `#f2f0e5`（= 参考图侧栏）→ 槽 `#eceadf` → 选中 `#e6e4d9`（= 参考图分隔线）→
@@ -112,6 +118,8 @@ ui-layout 的 presenter 每次 apply 时：
   绿=增 / 红=删 / 琥珀=警告，压成暖色会丢信息。
 - **深色浮层**：`toast-bg`、`toast-label`、`tooltip-bg`、`tooltip-key-bg`、`switch-thumb` ——
   深底白字在纸色上是有意的对比。
+- **0.3.0-rc.2 新增的 3 项**：`appearance-selected-border` 已补暖进表；`appearance-selected-fill`
+  引用 `button-ghost-active-fill`，随纸色；`bg-presentation-stage` 是演示舞台纯黑底，恒深色，不覆盖。
 - **品牌与主按钮**：`brand-primary`、`button-primary-fill/hover`、`button-contrast-fill`、
   `onboarding-*` —— 近黑主色与品牌标属宿主设计语言。注意「品牌蓝保留」的口径只到这里：
   交互强调色（`link`、`label-primary-bluish`、`button-info-*`、`state-business-primary`、导航选中条）
@@ -168,7 +176,7 @@ dsh plugin --profile web add E:\dsh\dsh-paper-theme
 node E:\dsh\dsh-asar-tools\check-paper-tokens.mjs E:\dsh\dsh-paper-theme\lib\client.js
 ```
 
-脚本查四项，退出码 0/1，可直接串进脚本：
+脚本查五项，退出码 0/1，可直接串进脚本：
 
 1. 覆盖表里的 token 名在宿主里是否还存在（不存在 = 覆盖静默失效）；
 2. `dark` 值是不是暖色（`R ≥ B`）、主文字 / 链接对 `bg-base` 的对比度是否仍达阈值
@@ -196,6 +204,10 @@ node E:\dsh\dsh-asar-tools\paper-coverage.mjs "<app.asar>" E:\dsh\dsh-paper-them
 再打开页面看 DevTools console 有没有 `[dsh-paper-theme]` 警告（那是插件自己的启动自检），
 最后肉眼确认升级后新出现的面板（设置卡片、文档预览、菜单、diff、滚动条）没有露出冷色。
 
+> 0.3.0-rc.2 起 `css-literals.mjs` 同时认旧版 `var *_css_default` 与新版
+> `meta().stylesheets` 两种打包形态；`client-smoke.mjs` 对 `dsh-paper-theme` 模拟
+> 「apply 时无样式 → 零散样式 → 完整宿主样式」三段，验证自检不再时序误报。
+
 ## 校对基准
 
 | 基准版本 | 结论 |
@@ -213,6 +225,7 @@ node E:\dsh\dsh-asar-tools\paper-coverage.mjs "<app.asar>" E:\dsh\dsh-paper-them
 | **0.3.0（R9 暗色）** | **44 项**（+3）。暗色从「抄宿主默认」改为自成一色「纸灯」：41 项 `dark` 换成写死字面量 + 新增三支文字色（`light` 写回宿主默认引用，浅色零改动）。体检口径随之改：`check-paper-tokens.mjs` 的「暗色零漂移」断言作废，换成「暗色值必须是暖色（`R ≥ B`）+ 文字对底色对比度达标」。真机 1600×1000 GPU 无头 Chrome 在浅色 / 暗色两种模式下各验一遍 `body` 行内覆盖 |
 | **0.3.1（R9.1 文字压暗）** | 44 项（不变）。用户反馈暗色主文字偏亮：主文字 `#f6efdc`（15.14:1）→ `#ddd4bf`（11.78:1），次文字 `#d2c8b2` → `#b8ae9a`（7.91:1），链接 `#e3bd8a` → `#c9a67b`（7.63:1），三级 `#afa492` 不动（7.07:1 已贴 AAA 地板）。7:1 是下限不是目标 —— 15:1 在暖黑底上长时间阅读发白刺眼；压到主流暗色主题的 11–12:1 区间，四支仍全过 AAA。`light` 列未动，浅色零影响 |
 | **0.4.0（R10 浅色换阶）** | **45 项**（+1 `label-caption`）。宿主侧零变化（`design-platform.css` 仍是 237 项、rc.5 与 rc.2 逐字节相同），本轮全是取值改动：`light` 44 项换成 Flexoki 纸白阶 + 4 支文字色自持，`dark` **一个值都没动**（44/44 与改前逐一相同，仅新增的 `label-caption` 的 dark 写回宿主默认引用 `var(--dsw-static-neutral-bluish-600)`）。体检口径再改：`check-paper-tokens.mjs` 新增「浅色对比度」12 组（前景 × 底色）—— 浅色值从 `var()` 引用变成字面量之后才查得了。三件套全过：45/45 名称存在、45/45 暗色暖度、5/5 暗色对比度、**12/12 浅色对比度**、2/2 `var()` 引用；`client-smoke` 45 项 0 告警；`paper-coverage` 扫 1468 个 bundle、44 项 alias/specific 覆盖无死覆盖 |
+| **0.5.0 / R11（dsh 0.3.0-rc.2 适配）** | **46 项**（+1 `appearance-selected-border`）。宿主 `design-platform.css` 现在定义 **240** 项（237 → 240，净 +3 / −0），alias/specific 154 → 157；原 45 项名全在、默认值零漂移（`rgb()/rgba()` 被压缩为等价 hex）。新增 3 项：`appearance-selected-border` 补暖（浅 `#9f9d96` / 暗 `#a58a6b`），`appearance-selected-fill` 自动跟随，`bg-presentation-stage` 纯黑保留。宿主样式改由 ui-renderer 的 DocumentStyles 在模块 active 后挂载 —— 旧同步自检在 apply 时误报「35/45 不存在」；自检改为 MutationObserver 等待 + 150ms 稳定 + 8s 兜底，真机 0 告警、浅色 46/46 生效；`bg-overlay` 内置消费方归零但 profile 插件仍在用，保留覆盖 |
 
 ### R7 的真机验收数据（0.2.0-rc.2，2026-10-14）
 
@@ -269,6 +282,29 @@ H3 黄 `#ad8301`。然后按这套阶重算整表，用真机 GUI 验收（1600�
 | 暗色回归 | `dark` 列 44/44 值与改前逐一相同（脚本逐项断言，非目测）；新增的 `label-caption` 的 dark 走宿主默认引用 |
 | 回归 | `node --check` 通过；`check-paper-tokens.mjs` 45/45 名称 + 45/45 暖度 + 5/5 暗色对比度 + **12/12 浅色对比度**；`client-smoke.mjs` 45 项 0 告警；`paper-coverage.mjs` 无空覆盖 |
 
+### R11 的 0.3.0-rc.2 适配（2026-12-14）
+
+dsh 升级到 0.3.0-rc.2 后，控制台出现
+`[dsh-paper-theme] 35/45 个 token 在当前宿主样式表里不存在…`。排查结论：**不是 token 被改名**。
+
+- 45 项 token 在 `design-platform.css` 里全部仍在（240 项、alias/specific 157 项、0 删除 / 净增 3），
+  原 45 项浅/暗默认值零漂移；真机 `body` 行内样式与 computed 值 45/45 命中本表，覆盖没有失效。
+- 告警来自自检时序：0.3.0 起 ui-theme 的 CSS 不再在插件 apply 前挂载，而是由 ui-renderer 的
+  DocumentStyles 在模块 active 后写进 `<style data-plugin="…">`；真机实测约 2.5s 才插入
+  `design-platform.css`，同步自检当时只看到零散样式（10/45），于是误报 35/45 不存在。
+- 自检改为：先查一次；不全就等 MutationObserver 报样式变化、宿主样式表挂载后稳定 150ms 再下结论，
+  另有 8s 兜底；仍读不到宿主样式表时跳过而不是误报。真正的 token 删除仍会告警（改名副本回归通过）。
+- 新增 3 项的处理：`appearance-selected-border` 补暖（浅 `#9f9d96`、暗 `#a58a6b`）；
+  `appearance-selected-fill` 引用 `button-ghost-active-fill` 自动跟随；`bg-presentation-stage`
+  是演示舞台纯黑，保留。
+
+| 项 | 结果 |
+|---|---|
+| 真机浅色 | 46/46 名称存在于宿主样式表；body inline + computed 46/46 命中本表 |
+| 设置 → 外观 | 选中「浅色」方块：底 `rgb(230,228,217)`、描边 `rgb(159,157,150)`（= `#9f9d96`）；非选中方块跟随纸色 `#f2f0e5` |
+| 控制台 | 0 条 `[dsh-paper-theme]` 告警、0 条 console error/warning |
+| 回归脚本 | `check-paper-tokens`：46/46 名称、46/46 暗色暖度、5/5 暗色对比度、12/12 浅色对比度、2/2 `var()` 引用；`client-smoke`：三段时序 0 告警；`paper-coverage`：仅提示 `bg-overlay` 在内置宿主无消费方（保留理由见上） |
+
 配色板（`E:\dsh\paper-recolor\board.html`）把宿主真 CSS + 本表 light 值一起渲染，用来一次性
 比对中性阶、强调色、Markdown 文字面与改前/改后同屏 —— 改色阶时比反复开真机快。
 
@@ -287,4 +323,5 @@ H3 黄 `#ad8301`。然后按这套阶重算整表，用真机 GUI 验收（1600�
   再想提亮画布就只能往纯白靠，那就不是纸了。
 - **消费方消失自检也抓不到**：宿主删掉某个 token 的唯一 `var()` 引用后，覆盖照旧注册、
   不报错，只是不再有任何视觉效果。`paper-coverage.mjs` 专治这一项。
-- 自检判据读的是页面已挂载的样式表；若 ui-theme 的样式表尚未挂载，自检会跳过而不是误报。
+- 自检判据读的是页面已挂载的样式表；0.3.0 起 ui-theme 的样式表在插件 apply 之后才挂载（见 R11），
+  自检会用 MutationObserver 等它稳定后再核对，8s 仍未挂载/读不到就跳过而不是误报。
